@@ -352,7 +352,7 @@ mod tests {
         let dir = temp_dir("invalid_utf8");
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join(FILE_NAME);
-        fs::write(&path, &[0x80, 0x81, 0x82]).unwrap();
+        fs::write(&path, [0x80, 0x81, 0x82]).unwrap();
         assert_eq!(load(&path), Settings::default());
         assert!(!path.exists());
         assert!(path.with_extension("toml.bad").exists());
