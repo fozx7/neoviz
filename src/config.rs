@@ -154,6 +154,18 @@ pub fn load(path: &Path) -> Settings {
     let text = match fs::read_to_string(path) {
         Ok(text) => text,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Settings::default(),
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+            let backup = path.with_extension("toml.bad");
+            log::warn!(
+                "{} has invalid UTF-8; moved it to {} and using defaults",
+                path.display(),
+                backup.display()
+            );
+            if let Err(e) = fs::rename(path, &backup) {
+                log::warn!("couldn't move it aside: {e}");
+            }
+            return Settings::default();
+        }
         Err(e) => {
             log::warn!("can't read {}: {e}; using defaults", path.display());
             return Settings::default();
@@ -328,6 +340,18 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join(FILE_NAME);
         fs::write(&path, "this is = = not toml").unwrap();
+        assert_eq!(load(&path), Settings::default());
+        assert!(!path.exists());
+        assert!(path.with_extension("toml.bad").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn invalid_utf8_is_moved_aside() {
+        let dir = temp_dir("invalid_utf8");
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(FILE_NAME);
+        fs::write(&path, &[0x80, 0x81, 0x82]).unwrap();
         assert_eq!(load(&path), Settings::default());
         assert!(!path.exists());
         assert!(path.with_extension("toml.bad").exists());
