@@ -147,6 +147,13 @@ pub fn default_path() -> Option<PathBuf> {
     directories::ProjectDirs::from("", "", "neoviz").map(|d| d.config_dir().join(FILE_NAME))
 }
 
+fn backup_file(path: &Path) {
+    let backup = path.with_extension("toml.bad");
+    if let Err(e) = fs::rename(path, &backup) {
+        log::warn!("couldn't move {} aside: {e}", path.display());
+    }
+}
+
 /// Loads settings from `path`. A missing file gives defaults. An unreadable
 /// one is moved aside to `settings.toml.bad` (so it isn't overwritten) and
 /// defaults are used.
@@ -155,15 +162,12 @@ pub fn load(path: &Path) -> Settings {
         Ok(text) => text,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Settings::default(),
         Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
-            let backup = path.with_extension("toml.bad");
             log::warn!(
                 "{} has invalid UTF-8; moved it to {} and using defaults",
                 path.display(),
-                backup.display()
+                path.with_extension("toml.bad").display()
             );
-            if let Err(e) = fs::rename(path, &backup) {
-                log::warn!("couldn't move it aside: {e}");
-            }
+            backup_file(path);
             return Settings::default();
         }
         Err(e) => {
@@ -174,15 +178,12 @@ pub fn load(path: &Path) -> Settings {
     match Settings::from_toml(&text) {
         Ok(settings) => settings,
         Err(e) => {
-            let backup = path.with_extension("toml.bad");
             log::warn!(
                 "{} is invalid ({e:#}); moved it to {} and using defaults",
                 path.display(),
-                backup.display()
+                path.with_extension("toml.bad").display()
             );
-            if let Err(e) = fs::rename(path, &backup) {
-                log::warn!("couldn't move it aside: {e}");
-            }
+            backup_file(path);
             Settings::default()
         }
     }
@@ -194,8 +195,8 @@ pub fn save(settings: &Settings, path: &Path) -> Result<()> {
         fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
     }
     let tmp = path.with_extension("toml.tmp");
-    fs::write(&tmp, settings.to_toml()?).with_context(|| format!("writing {}", tmp.display()))?;
-    fs::rename(&tmp, path).with_context(|| format!("replacing {}", path.display()))?;
+    fs::write(tmp, settings.to_toml()?).with_context(|| format!("writing {}", tmp.display()))?;
+    fs::rename(tmp, path).with_context(|| format!("replacing {}", path.display()))?;
     Ok(())
 }
 
