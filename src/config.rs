@@ -195,8 +195,8 @@ pub fn save(settings: &Settings, path: &Path) -> Result<()> {
         fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
     }
     let tmp = path.with_extension("toml.tmp");
-    fs::write(tmp, settings.to_toml()?).with_context(|| format!("writing {}", tmp.display()))?;
-    fs::rename(tmp, path).with_context(|| format!("replacing {}", path.display()))?;
+    fs::write(&tmp, settings.to_toml()?).with_context(|| format!("writing {}", tmp.display()))?;
+    fs::rename(&tmp, path).with_context(|| format!("replacing {}", path.display()))?;
     Ok(())
 }
 
