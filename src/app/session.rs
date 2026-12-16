@@ -335,6 +335,10 @@ impl Session {
                 self.settings.sensitivity_db = gain;
                 self.toast = Some(Toast::new(format!("Sensitivity {gain:+} dB")));
             }
+            Action::ResetSensitivity => {
+                self.settings.sensitivity_db = 0.0;
+                self.toast = Some(Toast::new("Sensitivity +0 dB".to_owned()));
+            }
             Action::NextVisualizer | Action::PreviousVisualizer => {
                 let direction = if action == Action::NextVisualizer {
                     1
