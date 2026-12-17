@@ -36,7 +36,7 @@ pub fn action_for_key(key: &Key) -> Option<Action> {
         Key::Named(NamedKey::Escape) => Some(Action::Escape),
         Key::Named(NamedKey::ArrowUp) => Some(Action::SensitivityUp),
         Key::Named(NamedKey::ArrowDown) => Some(Action::SensitivityDown),
-        Key::Named(NamedKey::Home) => Some(Action::ResetSensitivity),
+        Key::Character(c) if c.eq_ignore_ascii_case("o") => Some(Action::ResetSensitivity),
         Key::Named(NamedKey::ArrowRight) => Some(Action::NextVisualizer),
         Key::Named(NamedKey::ArrowLeft) => Some(Action::PreviousVisualizer),
         Key::Character(c) if c.eq_ignore_ascii_case("d") => Some(Action::ToggleDebugView),
