@@ -14,6 +14,7 @@ pub enum Action {
     Escape,
     SensitivityUp,
     SensitivityDown,
+    ResetSensitivity,
     NextVisualizer,
     PreviousVisualizer,
     ToggleDebugView,
