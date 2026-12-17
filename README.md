@@ -66,6 +66,7 @@ You can also pick the device in the settings overlay (`Tab`).
 | `←` / `→` | Previous / next visualizer |
 | `Esc` | Leave full screen, or quit when windowed |
 | `↑` / `↓` | Sensitivity up / down (6 dB steps; MilkDrop presets set their own levels) |
+| `0` | Reset sensitivity to 0 dB |
 | `R` | Toggle random mode (auto-switch every N seconds) |
 | `Space` | Lock the current visualizer (pause random mode and MilkDrop preset changes) |
 | `Tab` | Settings overlay |

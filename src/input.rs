@@ -25,6 +25,8 @@ pub enum Action {
     ToggleSettings,
     NextPreset,
     PreviousPreset,
+    /// Reset sensitivity to 0 dB.
+    ResetSensitivity,
     /// Spread across every monitor (double-tap F).
     EnterSpan,
 }
@@ -46,6 +48,7 @@ pub fn action_for_key(key: &Key) -> Option<Action> {
         Key::Character(c) if c == "]" => Some(Action::NextPreset),
         Key::Character(c) if c == "[" => Some(Action::PreviousPreset),
         Key::Character(c) if c.eq_ignore_ascii_case("f") => Some(Action::ToggleFullscreen),
+        Key::Character(c) if c == "0" => Some(Action::ResetSensitivity),
         _ => None,
     }
 }
@@ -199,6 +202,14 @@ mod tests {
         assert_eq!(
             action_for_key(&Key::Character("[".into())),
             Some(Action::PreviousPreset)
+        );
+    }
+
+    #[test]
+    fn zero_resets_sensitivity() {
+        assert_eq!(
+            action_for_key(&Key::Character("0".into())),
+            Some(Action::ResetSensitivity)
         );
     }
 
